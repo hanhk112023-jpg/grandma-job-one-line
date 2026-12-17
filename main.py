@@ -1,34 +1,40 @@
-"""Explain Your Job to Grandma in One Line.
+"""A cloud engineer's job, translated for grandma in one sentence.
 
-Drafts rejected: data analyst as counting beans (familiar) and
-prompt engineer (needs explaining itself). The purse comparison
-gives grandma a concrete place her photos could live instead.
+Counting beans for a data analyst felt familiar, and prompt
+engineer needs explaining itself. The purse gives grandma a
+concrete place her photos might otherwise live. Warehouse
+keeps the cloud physical, which is how grandma pictures it.
 """
 
 import os
 import sys
 
-TEXT = "I keep other people's computers in a warehouse so your photos live somewhere safer than your purse, Grandma."
+LINE = (
+    "I keep other people's computers in a warehouse so your photos "
+    "live somewhere safer than your purse, Grandma."
+)
+MAX_WORDS = 25
 
 
-def validate(text: str) -> None:
-    assert 1 <= len(text) <= 200
-    assert "\n" not in text
-    assert text.isascii()
-    assert len(text.split()) <= 25
-    assert text.count(".") == 1
+def check_line(line: str) -> None:
+    if len(line.split()) > MAX_WORDS:
+        raise ValueError("the explanation runs over 25 words")
+    if line.count(".") != 1 or "\n" in line:
+        raise ValueError("the explanation must be one sentence")
+    if not line.isascii():
+        raise ValueError("the explanation must be plain ASCII")
 
 
 def main() -> int:
-    validate(TEXT)
+    check_line(LINE)
     try:
         os.makedirs("/output", exist_ok=True)
-        with open("/output/entry.txt", "w", encoding="utf-8") as fh:
-            fh.write(TEXT)
+        with open("/output/entry.txt", "w", encoding="utf-8") as out:
+            out.write(LINE)
         os.chmod("/output/entry.txt", 0o644)
-    except OSError as err:
-        print(f"could not write /output/entry.txt: {err}", file=sys.stderr)
-    print(TEXT)
+    except OSError as problem:
+        print(f"entry.txt not written: {problem}", file=sys.stderr)
+    print(LINE)
     return 0
 
 
